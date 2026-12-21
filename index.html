@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>漢字学習サイト | Kanji Study</title>
+	<meta name="description" content="外国人向け漢字学習Webサイト。JLPT N5〜N1の漢字学習、書き取り練習、クイズ、毎日の学習記録。">
+
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			font-family: Arial, sans-serif;
+			background: #f0f7ff;
+			color: #333;
+			text-align: center;
+		}
+
+		header {
+			background: #2563eb;
+			color: white;
+			padding: 35px 15px;
+		}
+
+		header h1 {
+			font-size: 32px;
+			margin: 0 0 12px;
+		}
+
+		header p {
+			margin: 0;
+		}
+
+		main {
+			padding: 25px 12px;
+			min-height: 65vh;
+		}
+
+		h2 {
+			color: #1e40af;
+		}
+
+		h3 {
+			color: #2563eb;
+		}
+
+		button {
+			background: #2563eb;
+			color: white;
+			border: none;
+			border-radius: 10px;
+			padding: 13px 20px;
+			margin: 6px;
+			font-size: 15px;
+			cursor: pointer;
+		}
+
+		button:hover {
+			background: #1e40af;
+		}
+
+		button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		.panel {
+			max-width: 1100px;
+			margin: 25px auto;
+			padding: 25px 15px;
+			background: white;
+			border: 1px solid #dbeafe;
+			border-radius: 16px;
+			box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		.menu {
+			margin: 20px auto;
+		}
+
+		.menu button {
+			background: #2563eb;
+		}
+
+		.menu button.active {
+			background: #7c3aed;
+		}
+
+		.level-buttons {
+			margin: 20px auto;
+		}
+
+		.level-buttons button {
+			background: #8b5cf6;
+			min-width: 65px;
+		}
+
+		.level-buttons button.active {
+			background: #4c1d95;
+		}
+
+		input,
+		select {
+			padding: 11px;
+			border: 1px solid #93c5fd;
+			border-radius: 8px;
+			font-size: 16px;
+			max-width: 90%;
+		}
+
+		input[type="checkbox"] {
+			accent-color: #2563eb;
+			width: 18px;
+			height: 18px;
+		}
+
+		.kanji-list {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 15px;
+			margin: 25px auto;
+		}
+
+		.kanji-card {
+			width: 210px;
+			min-height: 190px;
+			padding: 15px;
+			border: 1px solid #bfdbfe;
+			border-radius: 15px;
+			background: #eff6ff;
+			overflow-wrap: anywhere;
+		}
+
+		.kanji-card h3 {
+			font-size: 48px;
+			margin: 5px;
+			color: #2563eb;
+		}
+
+		.kanji-card p {
+			font-size: 14px;
+			line-height: 1.6;
+		}
+
+		.big-kanji {
+			font-size: 85px;
+			color: #2563eb;
+			margin: 15px;
+		}
+
+		canvas {
+			display: block;
+			width: 100%;
+			max-width: 320px;
+			aspect-ratio: 1;
+			margin: 20px auto;
+			background: white;
+			border: 3px solid #93c5fd;
+			border-radius: 12px;
+			touch-action: none;
+		}
+
+		.study-box {
+			max-width: 650px;
+			padding: 22px;
+			margin: 20px auto;
+			background: #f5f3ff;
+			border-radius: 15px;
+		}
+
+		.today-kanji {
+			font-size: 30px;
+			font-weight: bold;
+			color: #2563eb;
+			line-height: 1.8;
+		}
+
+		.task {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			text-align: left;
+			background: white;
+			padding: 15px;
+			margin: 10px auto;
+			border-radius: 10px;
+		}
+
+		.progress {
+			max-width: 450px;
+			height: 18px;
+			background: #e5e7eb;
+			margin: 15px auto;
+			border-radius: 20px;
+			overflow: hidden;
+		}
+
+		.progress-fill {
+			width: 0%;
+			height: 100%;
+			background: #22c55e;
+			transition: width 0.3s;
+		}
+
+		#quizProgressBar {
+			background: #8b5cf6;
+		}
+
+		.question {
+			font-size: 30px;
+			color: #1e40af;
+			margin: 25px auto;
+		}
+
+		.answers button {
+			background: #dbeafe;
+			color: #1e40af;
+			border: 2px solid #93c5fd;
+			min-width: 110px;
+		}
+
+		.answers button.correct {
+			background: #bbf7d0;
+			color: #166534;
+			border-color: #22c55e;
+			opacity: 1;
+		}
+
+		.answers button.wrong {
+			background: #fecaca;
+			color: #991b1b;
+			border-color: #ef4444;
+			opacity: 1;
+		}
+
+		.result {
+			min-height: 30px;
+			font-size: 20px;
+			font-weight: bold;
+		}
+
+		.score {
+			font-size: 20px;
+			font-weight: bold;
+			color: #1e40af;
+		}
+
+		footer {
+			background: #1e40af;
+			color: white;
+			padding: 20px;
+			margin-top: 40px;
+		}
+
+		@media screen and (max-width: 600px) {
+			header h1 {
+				font-size: 27px;
+			}
+
+			.menu button {
+				width: 90%;
+				max-width: 320px;
+			}
+
+			.kanji-card {
+				width: 90%;
+				max-width: 320px;
+			}
+
+			.panel {
+				padding: 18px 10px;
+			}
+
+			.question {
+				font-size: 25px;
+			}
+		}
+	/* Web版の読みやすさと操作性 */
+        body { min-height: 100vh; font-family: Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; }
+        button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+        .menu { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; max-width: 1100px; }
+        .menu button { margin: 0; flex: 1 1 160px; min-height: 56px; font-weight: 600; }
+        .kanji-card { min-height: 168px; }
+        .kanji-card p { font-size: 15px; }
+        #searchInput { width: 420px; }
+        .level-buttons button { min-width: 58px; }
+        @media screen and (max-width: 600px) {
+            header { padding: 26px 12px; }
+            main { padding: 18px 10px; }
+            .menu { gap: 8px; }
+            .menu button { width: auto; flex: 1 1 calc(50% - 8px); max-width: none; font-size: 14px; padding: 11px 8px; }
+            .menu button:last-child { flex-basis: 100%; }
+            .kanji-list { gap: 8px; }
+            .kanji-card { width: calc(50% - 4px); min-height: 155px; padding: 9px 5px; }
+            .kanji-card h3 { font-size: 38px; }
+            .kanji-card p { font-size: 14px; }
+            .study-box { padding: 12px; }
+            .level-buttons button { min-width: 43px; margin: 3px; padding: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+	<header>
+		<h1>🌸 漢字を勉強しよう！</h1>
+		<p>外国人向け漢字学習Webサイト</p>
+	</header>
+
+	<main>
+		<h2>学習メニュー</h2>
+
+		<nav class="menu">
+			<button data-page="learnArea">
+				漢字を学ぶ
+			</button>
+
+			<button data-page="writingArea">
+				書き取り練習
+			</button>
+
+			<button data-page="dailyArea">
+				毎日の漢字練習
+			</button>
+
+			<button data-page="quizArea">
+				漢字クイズ
+			</button>
+
+			<button data-page="levelArea">
+				JLPTレベル別学習（N5～N1）
+			</button>
+		</nav>
+
+		<!-- Kanji Learning -->
+		<section id="learnArea" class="panel" hidden>
+			<h2>漢字を学ぶ</h2>
+
+			<p>漢字を検索して勉強しましょう。</p>
+
+			<input id="searchInput" type="search" placeholder="漢字・読み方・English" aria-label="漢字・読み方・英語で検索">
+
+			<p id="kanjiCount"></p>
+			<div id="kanjiList" class="kanji-list"></div>
+		</section>
+
+		<!-- Writing -->
+		<section id="writingArea" class="panel" hidden>
+			<h2>書き取り練習</h2>
+
+			<p>漢字を書いて練習しましょう。</p>
+
+			<h2 id="writingKanji" class="big-kanji"></h2>
+			<p id="writingHint"></p>
+
+			<canvas id="writingCanvas" width="320" height="320">
+			</canvas>
+			<button id="checkWriting">判定する</button>
+			<p id="writingResult"></p>
+
+			<button id="clearWriting">
+				消す
+			</button>
+
+			<button id="nextWriting">
+				次の漢字
+			</button>
+		</section>
+
+		<!-- Daily Study -->
+		<section id="dailyArea" class="panel" hidden>
+			<h2>📅 毎日の学習スケジュール</h2>
+
+			<div class="study-box">
+				<p id="dailyDate"></p>
+				<h3 id="dailyLevel"></h3>
+
+				<p>今日の目標：漢字5文字</p>
+
+				<h3>今日覚える漢字</h3>
+				<p id="dailyKanji" class="today-kanji"></p>
+
+				<h3>今日やること</h3>
+
+				<label class="task">
+					<input type="checkbox" class="dailyTask">
+					漢字を5文字覚える
+				</label>
+
+				<label class="task">
+					<input type="checkbox" class="dailyTask">
+					読み方を練習する
+				</label>
+
+				<label class="task">
+					<input type="checkbox" class="dailyTask">
+					書き取りを練習する
+				</label>
+
+				<label class="task">
+					<input type="checkbox" class="dailyTask" disabled>
+					漢字クイズ10問
+				</label>
+
+				<p id="dailyProgress" class="score"></p>
+
+				<div class="progress">
+					<div id="dailyProgressBar" class="progress-fill">
+					</div>
+				</div>
+
+				<p id="dailyMessage"></p>
+
+				<button id="dailyQuizButton">
+					今日のクイズを始める
+				</button>
+			</div>
+
+			<h3>学習記録</h3>
+			<p id="studyHistory"></p>
+		</section>
+
+		<!-- Quiz -->
+		<section id="quizArea" class="panel" hidden>
+			<h2>📝 漢字クイズ</h2>
+
+			<p id="quizLevel"></p>
+
+			<label for="quizCount">
+				問題数を選んでください
+			</label>
+
+			<select id="quizCount">
+				<option value="10">10問</option>
+				<option value="20">20問</option>
+				<option value="40">40問</option>
+			</select>
+
+			<button id="startQuiz">
+				スタート
+			</button>
+
+			<p id="questionNumber"></p>
+
+			<div class="progress">
+				<div id="quizProgressBar" class="progress-fill">
+				</div>
+			</div>
+
+			<h3 id="question" class="question"></h3>
+
+			<div id="answers" class="answers"></div>
+
+			<p id="result" class="result"></p>
+			<p id="score" class="score"></p>
+
+			<button id="quizNextButton" hidden>
+				次の問題
+			</button>
+		</section>
+
+		<!-- JLPT Level Study -->
+		<section id="levelArea" class="panel" hidden>
+			<h2>🌸 JLPTレベル別漢字学習</h2>
+
+			<p>自分のレベルを選んでください。</p>
+
+			<div class="level-buttons">
+				<button data-level="N5">N5</button>
+				<button data-level="N4">N4</button>
+				<button data-level="N3">N3</button>
+				<button data-level="N2">N2</button>
+				<button data-level="N1">N1</button>
+			</div>
+
+			<h2 id="selectedLevel">N5 漢字学習</h2>
+			<p id="levelCount"></p>
+
+			<div id="levelKanjiList" class="kanji-list"></div>
+
+			<button id="levelDailyButton">
+				今日の学習スケジュール
+			</button>
+
+			<button id="levelQuizButton">
+				このレベルのクイズ
+			</button>
+		</section>
+	</main>
+
+	<footer>
+		<p>漢字学習Webシステム</p>
+	</footer>
+
+	<script>
+		"use strict";
+
+		/* ==================================
+		JLPT 漢字データ
+		N5～N1 : 200文字
+		================================== */
+
+		const rawLevels = {
+
+			N5: `
+一|いち|One
+二|に|Two
+三|さん|Three
+四|よん|Four
+五|ご|Five
+六|ろく|Six
+七|なな|Seven
+八|はち|Eight
+九|きゅう|Nine
+十|じゅう|Ten
+百|ひゃく|Hundred
+千|せん|Thousand
+万|まん|Ten thousand
+円|えん|Yen
+日|にち|Day
+月|げつ|Month
+火|か|Fire
+水|すい|Water
+木|もく|Tree
+金|きん|Gold
+土|ど|Earth
+年|ねん|Year
+時|じ|Hour
+分|ふん|Minute
+今|いま|Now
+人|ひと|Person
+男|おとこ|Man
+女|おんな|Woman
+子|こ|Child
+父|ちち|Father
+母|はは|Mother
+友|とも|Friend
+本|ほん|Book
+学|がく|Study
+校|こう|School
+先|せん|Previous
+生|せい|Life
+大|だい|Big
+小|しょう|Small
+中|ちゅう|Middle
+`,
+
+			N4: `
+会|かい|Meet
+社|しゃ|Company
+店|みせ|Shop
+旅|りょ|Travel
+料|りょう|Fee
+理|り|Reason
+住|すむ|Live
+持|もつ|Hold
+待|まつ|Wait
+使|つかう|Use
+作|つくる|Make
+思|おもう|Think
+考|かんがえる|Consider
+知|しる|Know
+教|おしえる|Teach
+習|ならう|Learn
+勉|べん|Effort
+強|つよい|Strong
+弱|よわい|Weak
+始|はじめる|Start
+終|おわる|Finish
+開|あける|Open
+閉|しめる|Close
+送|おくる|Send
+借|かりる|Borrow
+貸|かす|Lend
+返|かえす|Return
+売|うる|Sell
+買|かう|Buy
+働|はたらく|Work
+動|うごく|Move
+止|とまる|Stop
+歩|あるく|Walk
+走|はしる|Run
+起|おきる|Wake up
+寝|ねる|Sleep
+病|びょう|Illness
+院|いん|Institution
+薬|くすり|Medicine
+医|い|Doctor
+`,
+
+			N3: `
+経|けい|Manage
+済|さい|Settle
+政|せい|Politics
+治|じ|Govern
+議|ぎ|Discussion
+環|かん|Ring
+境|きょう|Boundary
+資|し|Resources
+源|げん|Source
+技|ぎ|Skill
+術|じゅつ|Technique
+産|さん|Produce
+業|ぎょう|Business
+農|のう|Agriculture
+商|しょう|Commerce
+品|ひん|Goods
+質|しつ|Quality
+量|りょう|Quantity
+増|ふえる|Increase
+減|へる|Decrease
+比|くらべる|Compare
+較|かく|Compare
+調|しらべる|Investigate
+査|さ|Inspect
+報|ほう|Report
+告|つげる|Inform
+連|れん|Connect
+絡|らく|Contact
+関|かん|Relation
+係|かかり|Person in charge
+選|えらぶ|Choose
+択|たく|Select
+決|きめる|Decide
+定|てい|Set
+予|よ|In advance
+約|やく|Promise
+変|かわる|Change
+化|か|Transformation
+成|せい|Become
+功|こう|Achievement
+`,
+
+			N2: `
+識|しき|Knowledge
+職|しょく|Job
+責|せき|Responsibility
+任|にん|Duty
+績|せき|Achievement
+評|ひょう|Evaluation
+価|か|Value
+複|ふく|Multiple
+雑|ざつ|Complex
+構|こう|Structure
+設|せつ|Establish
+備|び|Preparation
+管|かん|Manage
+監|かん|Supervise
+督|とく|Supervision
+権|けん|Rights
+利|り|Benefit
+義|ぎ|Justice
+務|む|Duty
+規|き|Rule
+則|そく|Regulation
+制|せい|System
+限|げん|Limit
+許|きょ|Permit
+認|みとめる|Recognize
+承|しょう|Accept
+証|しょう|Proof
+検|けん|Examine
+修|しゅう|Repair
+改|あらためる|Reform
+善|ぜん|Goodness
+維|い|Maintain
+護|ご|Protect
+保|ほ|Preserve
+険|けん|Risk
+危|き|Danger
+害|がい|Harm
+損|そん|Loss
+益|えき|Profit
+営|えい|Operate
+`,
+
+			N1: `
+暫|ざん|Temporary
+憂|ゆう|Sorrow
+譲|じょう|Yield
+顕|けん|Prominent
+謙|けん|Modesty
+慎|しん|Careful
+概|がい|Outline
+遂|すい|Accomplish
+衡|こう|Balance
+躍|やく|Leap
+懸|けん|Suspend
+殊|しゅ|Special
+顧|こ|Look back
+慮|りょ|Consideration
+傾|けい|Incline
+斜|しゃ|Slant
+潤|じゅん|Moisture
+濫|らん|Excess
+厳|げん|Strict
+粛|しゅく|Solemn
+衝|しょう|Collision
+撃|げき|Attack
+阻|そ|Obstruct
+妨|ぼう|Hinder
+抑|よく|Suppress
+拘|こう|Restrain
+束|そく|Bundle
+逸|いつ|Deviate
+脱|だつ|Escape
+是|ぜ|Right
+非|ひ|Wrong
+矛|む|Spear
+盾|じゅん|Shield
+繁|はん|Prosper
+栄|えい|Flourish
+衰|すい|Decline
+滅|めつ|Destroy
+朽|きゅう|Decay
+朴|ぼく|Simple
+酌|しゃく|Consider
+`
+		};
+
+		/* データ作成 */
+
+		const levels = {};
+
+		Object.keys(rawLevels).forEach(level => {
+			levels[level] = rawLevels[level]
+				.trim()
+				.split("\n")
+				.filter(line => line.trim() !== "")
+				.map(line => {
+					const parts = line.split("|");
+
+					return {
+						kanji: parts[0],
+						reading: parts[1],
+						meaning: parts[2]
+					};
+				});
+		});
+
+		const allKanji = Object.values(levels).flat();
+
+		const $ = id => document.getElementById(id);
+
+		let currentLevel = "N5";
+		let writingIndex = 0;
+
+		/* ==================================
+		共通機能
+		================================== */
+
+		function today() {
+			const d = new Date();
+
+			return d.getFullYear() + "-" +
+				String(d.getMonth() + 1).padStart(2, "0") +
+				"-" + String(d.getDate()).padStart(2, "0");
+		}
+
+		function dayNumber() {
+			const d = new Date();
+
+			return Math.floor(
+				Date.UTC(
+					d.getFullYear(),
+					d.getMonth(),
+					d.getDate()
+				) / 86400000
+			);
+		}
+
+		function shuffle(items) {
+			const result = [...items];
+
+			for (let i = result.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+
+				[result[i], result[j]] =
+					[result[j], result[i]];
+			}
+
+			return result;
+		}
+
+		function saveData(key, value) {
+			try {
+				localStorage.setItem(key, JSON.stringify(value));
+			} catch (e) {
+				console.log("保存できませんでした");
+			}
+		}
+
+		function loadData(key, fallback) {
+			try {
+				const data = localStorage.getItem(key);
+
+				return data === null
+					? fallback
+					: JSON.parse(data);
+			} catch (e) {
+				return fallback;
+			}
+		}
+
+		/* ==================================
+		メニュー表示
+		================================== */
+
+		const pages = [
+			"learnArea",
+			"writingArea",
+			"dailyArea",
+			"quizArea",
+			"levelArea"
+		];
+
+		function showPage(page) {
+			pages.forEach(id => {
+				$(id).hidden = id !== page;
+			});
+
+			document.querySelectorAll(".menu button")
+				.forEach(button => {
+					button.classList.toggle("active", button.dataset.page === page);
+                    button.setAttribute("aria-pressed", String(button.dataset.page === page));
+				});
+
+			if (page === "learnArea") renderKanji();
+			if (page === "writingArea") renderWriting();
+			if (page === "dailyArea") renderDaily();
+			if (page === "quizArea") {
+				$("quizLevel").textContent =
+					"現在のレベル：" + currentLevel;
+			}
+			if (page === "levelArea") renderLevel();
+		}
+
+		document.querySelectorAll(".menu button")
+			.forEach(button => {
+				button.addEventListener("click", () => {
+					showPage(button.dataset.page);
+				});
+			});
+
+		/* ==================================
+		漢字一覧
+		================================== */
+
+		function createKanjiCard(item) {
+			const card = document.createElement("div");
+			card.className = "kanji-card";
+
+			const title = document.createElement("h3");
+			title.textContent = item.kanji;
+
+			const reading = document.createElement("p");
+			reading.textContent =
+				"読み方：" + item.reading;
+
+			const meaning = document.createElement("p");
+			meaning.textContent =
+				"Meaning：" + item.meaning;
+
+			card.append(title, reading, meaning);
+
+			return card;
+		}
+
+		function renderKanji() {
+			const word = $("searchInput").value
+				.trim()
+				.toLowerCase();
+
+			const items = allKanji.filter(item => {
+				return Object.values(item).some(value =>
+					value.toLowerCase().includes(word)
+				);
+			});
+
+			$("kanjiCount").textContent =
+				"漢字一覧：" + items.length + " 文字";
+
+			$("kanjiList").replaceChildren();
+
+			items.forEach(item => {
+				$("kanjiList").appendChild(createKanjiCard(item));
+			});
+		}
+
+		$("searchInput").addEventListener(
+			"input",
+			renderKanji
+		);
+
+		/* ==================================
+		JLPT レベル別学習
+		================================== */
+
+		function renderLevel() {
+			const items = levels[currentLevel];
+
+			$("selectedLevel").textContent =
+				currentLevel + " 漢字学習";
+
+			$("levelCount").textContent =
+				"漢字：" + items.length + " 文字";
+
+			$("levelKanjiList").replaceChildren();
+
+			items.forEach(item => {
+				$("levelKanjiList").appendChild(
+					createKanjiCard(item)
+				);
+			});
+
+			document.querySelectorAll("[data-level]")
+				.forEach(button => {
+					button.classList.toggle(
+						"active",
+						button.dataset.level === currentLevel
+					);
+				});
+		}
+
+		document.querySelectorAll("[data-level]")
+			.forEach(button => {
+				button.addEventListener("click", () => {
+					currentLevel = button.dataset.level;
+					writingIndex = 0;
+					renderLevel();
+				});
+			});
+
+		$("levelDailyButton").addEventListener("click", () => {
+			showPage("dailyArea");
+		});
+
+		$("levelQuizButton").addEventListener("click", () => {
+			showPage("quizArea");
+			startQuiz();
+		});
+
+		/* ==================================
+		書き取り練習
+		================================== */
+
+		function setupCanvas(canvasId) {
+			const canvas = $(canvasId);
+			const ctx = canvas.getContext("2d");
+
+			let drawing = false;
+
+			ctx.lineWidth = 5;
+			ctx.lineCap = "round";
+			ctx.lineJoin = "round";
+			ctx.strokeStyle = "#2563eb";
+
+			function position(e) {
+				const rect = canvas.getBoundingClientRect();
+
+				return {
+					x: (e.clientX - rect.left) *
+						canvas.width / rect.width,
+
+					y: (e.clientY - rect.top) *
+						canvas.height / rect.height
+				};
+			}
+
+			canvas.addEventListener("pointerdown", e => {
+				drawing = true;
+				canvas.setPointerCapture(e.pointerId);
+
+				const p = position(e);
+
+				ctx.beginPath();
+				ctx.moveTo(p.x, p.y);
+				ctx.lineTo(p.x + 0.1, p.y + 0.1);
+				ctx.stroke();
+			});
+
+			canvas.addEventListener("pointermove", e => {
+				if (!drawing) return;
+
+				const p = position(e);
+				ctx.lineTo(p.x, p.y);
+				ctx.stroke();
+			});
+
+			["pointerup", "pointercancel", "lostpointercapture"]
+				.forEach(type => {
+					canvas.addEventListener(type, () => {
+						drawing = false;
+					});
+				});
+
+			return function clear() {
+				ctx.clearRect(
+					0, 0,
+					canvas.width,
+					canvas.height
+				);
+			};
+		}
+
+		const clearWritingCanvas =
+			setupCanvas("writingCanvas");
+
+		function renderWriting() {
+			const items = levels[currentLevel];
+
+			const item = items[writingIndex % items.length];
+
+			$("writingKanji").textContent = item.kanji;
+
+			$("writingHint").textContent =
+				currentLevel +
+				" | 読み方：" + item.reading +
+				" | Meaning：" + item.meaning;
+
+			clearWritingCanvas();
+		}
+
+		$("clearWriting").addEventListener(
+			"click",
+			clearWritingCanvas
+		);
+
+		$("nextWriting").addEventListener("click", () => {
+			writingIndex++;
+			renderWriting();
+		});
+
+		/* ==================================
+		毎日の学習
+		================================== */
+
+		function dailyKey() {
+			return "kanjiDailyPlan_" +
+				currentLevel + "_" + today();
+		}
+
+		function getDailyKanji() {
+			const items = levels[currentLevel];
+
+			const start =
+				(dayNumber() * 5) % items.length;
+
+			return Array.from({ length: 5 }, (_, i) =>
+				items[(start + i) % items.length]
+			);
+		}
+
+		function getTasks() {
+			const saved = loadData(
+				dailyKey(),
+				[false, false, false, false]
+			);
+
+			if (!Array.isArray(saved) ||
+				saved.length !== 4) {
+				return [false, false, false, false];
+			}
+
+			return saved;
+		}
+
+		function renderDaily() {
+			const items = getDailyKanji();
+			const tasks = getTasks();
+
+			$("dailyDate").textContent =
+				"今日の日付：" + today();
+
+			$("dailyLevel").textContent =
+				"学習レベル：" + currentLevel;
+
+			$("dailyKanji").textContent =
+				items.map(k => k.kanji).join(" ・ ");
+
+			document.querySelectorAll(".dailyTask")
+				.forEach((checkbox, index) => {
+					checkbox.checked = tasks[index];
+				});
+
+			updateDailyProgress();
+			renderHistory();
+		}
+
+		function updateDailyProgress() {
+			const tasks = getTasks();
+
+			const completed =
+				tasks.filter(Boolean).length;
+
+			const percent =
+				completed / tasks.length * 100;
+
+			$("dailyProgress").textContent =
+				completed + " / 4 完了（" +
+				percent + "%）";
+
+			$("dailyProgressBar").style.width =
+				percent + "%";
+
+			$("dailyMessage").textContent =
+				completed === 4
+					? "🎉 今日の学習が終わりました！"
+					: "今日も頑張りましょう！";
+		}
+
+		document.querySelectorAll(".dailyTask")
+			.forEach((checkbox, index) => {
+				checkbox.addEventListener("change", () => {
+					if (index === 3) return;
+
+					const tasks = getTasks();
+					tasks[index] = checkbox.checked;
+
+					saveData(dailyKey(), tasks);
+
+					updateDailyProgress();
+					renderHistory();
+				});
+			});
+
+		function renderHistory() {
+			let completedDays = 0;
+
+			try {
+				const prefix =
+					"kanjiDailyPlan_" + currentLevel + "_";
+
+				for (let i = 0; i < localStorage.length; i++) {
+					const key = localStorage.key(i);
+
+					if (key.startsWith(prefix)) {
+						const tasks = loadData(key, []);
+
+						if (Array.isArray(tasks) &&
+							tasks.length === 4 &&
+							tasks.every(Boolean)) {
+							completedDays++;
+						}
+					}
+				}
+			} catch (e) { }
+
+			$("studyHistory").textContent =
+				currentLevel +
+				" の学習完了日数：" +
+				completedDays + " 日";
+		}
+
+		$("dailyQuizButton").addEventListener("click", () => {
+			showPage("quizArea");
+			$("quizCount").value = "10";
+			startQuiz(true);
+		});
+
+		/* ==================================
+		漢字クイズ
+		================================== */
+
+		let quizItems = [];
+		let quizIndex = 0;
+		let quizScore = 0;
+		let quizAnswered = false;
+		let quizFinished = false;
+		let dailyQuizMode = false;
+
+		function startQuiz(fromDaily = false) {
+			const count = Number($("quizCount").value);
+
+			quizItems = shuffle(
+				levels[currentLevel]
+			).slice(0, count);
+
+			quizIndex = 0;
+			quizScore = 0;
+			quizAnswered = false;
+			quizFinished = false;
+			dailyQuizMode = fromDaily;
+
+			$("quizLevel").textContent =
+				"現在のレベル：" + currentLevel;
+
+			showQuestion();
+		}
+
+		function showQuestion() {
+			const item = quizItems[quizIndex];
+
+			quizAnswered = false;
+
+			$("questionNumber").textContent =
+				"問題 " + (quizIndex + 1) +
+				" / " + quizItems.length;
+
+			$("question").textContent =
+				"「" + item.kanji + "」の読み方は？";
+
+			$("result").textContent = "";
+			$("score").textContent =
+				"得点：" + quizScore + " 点";
+
+			$("answers").replaceChildren();
+
+			$("quizNextButton").hidden = true;
+
+			$("quizProgressBar").style.width =
+				(quizIndex / quizItems.length * 100) + "%";
+
+			const wrong = shuffle([...new Set(levels[currentLevel].map(k => k.reading).filter(reading => reading !== item.reading))]).slice(0, 2);
+
+			const choices = shuffle([
+				item.reading,
+				...wrong
+			]);
+
+			choices.forEach(choice => {
+				const button = document.createElement("button");
+				button.textContent = choice;
+
+				button.addEventListener("click", () => {
+					if (quizAnswered) return;
+
+					quizAnswered = true;
+
+					if (choice === item.reading) {
+						quizScore++;
+
+						$("result").textContent =
+							"⭕ 正解！";
+
+						$("result").style.color = "#16804c";
+					} else {
+						$("result").textContent =
+							"❌ 不正解！ 正解：" +
+							item.reading;
+
+						$("result").style.color = "#bf3838";
+					}
+
+					$("answers").querySelectorAll("button")
+						.forEach(b => {
+							b.disabled = true;
+
+							if (b.textContent === item.reading) {
+								b.classList.add("correct");
+							} else if (b === button) {
+								b.classList.add("wrong");
+							}
+						});
+
+					$("score").textContent =
+						"得点：" + quizScore + " 点";
+
+					$("quizNextButton").hidden = false;
+				});
+
+				$("answers").appendChild(button);
+			});
+		}
+
+		function nextQuestion() {
+			if (!quizAnswered || quizFinished) return;
+
+			quizIndex++;
+
+			if (quizIndex >= quizItems.length) {
+				finishQuiz();
+			} else {
+				showQuestion();
+			}
+		}
+
+		function finishQuiz() {
+			quizFinished = true;
+
+			$("quizProgressBar").style.width = "100%";
+
+			$("questionNumber").textContent =
+				"全問題終了";
+
+			$("question").textContent =
+				"🎉 クイズ終了！";
+
+			$("answers").replaceChildren();
+
+			$("result").textContent =
+				"お疲れさまでした！";
+
+			$("result").style.color = "#16804c";
+
+			$("score").textContent =
+				"最終結果：" + quizScore +
+				" / " + quizItems.length + " 点";
+
+			$("quizNextButton").hidden = true;
+
+			const resultKey =
+				"kanjiQuiz_" + currentLevel + "_" + today();
+
+			saveData(resultKey, {
+				score: quizScore,
+				total: quizItems.length
+			});
+
+			if (dailyQuizMode && quizItems.length === 10) {
+				const tasks = getTasks();
+
+				tasks[3] = true;
+
+				saveData(dailyKey(), tasks);
+			}
+
+			dailyQuizMode = false;
+		}
+
+		$("startQuiz").addEventListener("click", () => {
+			startQuiz(false);
+		});
+
+		$("quizNextButton").addEventListener(
+			"click",
+			nextQuestion
+		);
+
+		// 初期表示
+		renderLevel();
+		// 書き取り練習の判定機能
+
+		function getKanjiPixels(canvas) {
+			const ctx = canvas.getContext("2d");
+			const w = canvas.width;
+			const h = canvas.height;
+			const data = ctx.getImageData(0, 0, w, h).data;
+
+			let minX = w;
+			let minY = h;
+			let maxX = -1;
+			let maxY = -1;
+
+			for (let y = 0; y < h; y++) {
+				for (let x = 0; x < w; x++) {
+					if (data[(y * w + x) * 4 + 3] > 100) {
+						minX = Math.min(minX, x);
+						minY = Math.min(minY, y);
+						maxX = Math.max(maxX, x);
+						maxY = Math.max(maxY, y);
+					}
+				}
+			}
+
+			if (maxX < 0) return null;
+
+			const small = document.createElement("canvas");
+			small.width = 40;
+			small.height = 40;
+
+			const c = small.getContext("2d");
+
+			const sw = maxX - minX + 1;
+			const sh = maxY - minY + 1;
+			const scale = Math.min(36 / sw, 36 / sh);
+
+			const nw = sw * scale;
+			const nh = sh * scale;
+
+			c.drawImage(
+				canvas,
+				minX, minY, sw, sh,
+				(40 - nw) / 2,
+				(40 - nh) / 2,
+				nw, nh
+			);
+
+			const pixels = c.getImageData(0, 0, 40, 40).data;
+			const result = [];
+
+			for (let i = 3; i < pixels.length; i += 4) {
+				result.push(pixels[i] > 40 ? 1 : 0);
+			}
+
+			return result;
+		}
+
+		function compareKanji(a, b) {
+			let total = 0;
+			let matched = 0;
+
+			for (let y = 0; y < 40; y++) {
+				for (let x = 0; x < 40; x++) {
+
+					if (!a[y * 40 + x]) continue;
+
+					total++;
+					let found = false;
+
+					for (let dy = -2; dy <= 2; dy++) {
+						for (let dx = -2; dx <= 2; dx++) {
+
+							const nx = x + dx;
+							const ny = y + dy;
+
+							if (
+								nx >= 0 && nx < 40 &&
+								ny >= 0 && ny < 40 &&
+								b[ny * 40 + nx]
+							) {
+								found = true;
+							}
+						}
+					}
+
+					if (found) matched++;
+				}
+			}
+
+			return total ? matched / total : 0;
+		}
+
+		function checkWritingAnswer() {
+
+			const canvas =
+				document.getElementById("writingCanvas");
+
+			const result =
+				document.getElementById("writingResult");
+
+			const kanji =
+				document.getElementById("writingKanji")
+					.textContent.trim();
+
+			const user = getKanjiPixels(canvas);
+
+			result.style.fontSize = "22px";
+			result.style.fontWeight = "bold";
+
+			if (!user) {
+				result.textContent = "漢字を書いてください。";
+				result.style.color = "red";
+				return;
+			}
+
+			const answer = document.createElement("canvas");
+
+			answer.width = 320;
+			answer.height = 320;
+
+			const ctx = answer.getContext("2d");
+
+			ctx.font = '240px "Meiryo", sans-serif';
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+
+			ctx.fillText(kanji, 160, 160);
+
+			const correct = getKanjiPixels(answer);
+
+			if (!correct) {
+				result.textContent = "判定できませんでした。";
+				return;
+			}
+
+			const score = (
+				compareKanji(user, correct) +
+				compareKanji(correct, user)
+			) / 2;
+
+			if (score >= 0.70) {
+
+				result.textContent = "⭕ 正解です！";
+				result.style.color = "green";
+
+			} else {
+
+				result.textContent = "❌ 不正解です。";
+				result.style.color = "red";
+
+			}
+		}
+
+		document.getElementById("checkWriting").onclick =
+			checkWritingAnswer;
+
+		document.getElementById("clearWriting")
+			.addEventListener("click", function () {
+				document.getElementById("writingResult")
+					.textContent = "";
+			});
+
+		document.getElementById("nextWriting")
+			.addEventListener("click", function () {
+				document.getElementById("writingResult")
+					.textContent = "";
+			});
+
+	
+        showPage("learnArea");
+    </script>
+
+</body>
+</html>
